@@ -10,6 +10,7 @@ A working example can be seen here, with sound can be found in the [Media folder
 
 <img src="Media/Lightsaber.jpeg" alt="Lightsaber" Height="480"/><img src="Media/Lightsaber Working.gif" alt="Lightsaber" Height="480"/>
 
+For uploading the code in this new version, do not forget to do a LittelFS upload to upload the html site.
 
 ## Requirements
 
@@ -133,6 +134,7 @@ All can be found within Arduino IDE 2.3.6
 |ESP Async TCP (ESP32Async)|2.0.0|
 |ESP Async WebServer (ESP32Async)|3.7.6|
 |Async TCP (ESP32Async)|3.3.8|
+|Little FS|3.3.12|
 |||
 
 

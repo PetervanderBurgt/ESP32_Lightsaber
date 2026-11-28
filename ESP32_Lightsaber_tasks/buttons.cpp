@@ -185,6 +185,7 @@ void Buttons::main_button_doubleclick() {
       lightsaber_on_state = lightsaber_on_web_config;
     } else if (lightsaber_on_state == lightsaber_on_web_config) {
       DEBUG_PRINTLN("Saber web task stopped from Button.");
+      saberwebConfig.stopSaberWeb();
       saberwebConfig.stopTask();
       lightsaber_on_state = lightsaber_on_idle;
     }
