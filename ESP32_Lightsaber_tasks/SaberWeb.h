@@ -29,6 +29,7 @@ public:
   SaberWeb();
   // Code for task creation and running
   void startTask();
+  void stopSaberWeb();
   void stopTask();
 
 
