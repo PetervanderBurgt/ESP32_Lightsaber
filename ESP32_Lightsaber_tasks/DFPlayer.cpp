@@ -35,13 +35,13 @@ DFPlayer::DFPlayer(HardwareSerial& serialPort)
 void DFPlayer::startTask() {
   // Create the task, passing `this` (the instance of the class) as the parameter
   xTaskCreatePinnedToCore(
-    runTask,        /* Task function. */
-    "DFPlayerTask", /* name of task. */
-    DFPLAYER_TASK_STACK_SIZE,           /* Stack size of task */
-    this,           /* parameter of the task */
-    DFPLAYER_TASK_PRIORITY,              /* priority of the task */
-    &dfTaskHandle,  /* Task handle to keep track of created task */
-    1);             /* pin task to core 1 */
+    runTask,                  /* Task function. */
+    "DFPlayerTask",           /* name of task. */
+    DFPLAYER_TASK_STACK_SIZE, /* Stack size of task */
+    this,                     /* parameter of the task */
+    DFPLAYER_TASK_PRIORITY,   /* priority of the task */
+    &dfTaskHandle,            /* Task handle to keep track of created task */
+    1);                       /* pin task to core 1 */
 }
 
 void DFPlayer::setVolume() {
@@ -76,6 +76,12 @@ void DFPlayer::initDFPlayer() {
   // call to reset() once your project is finalized
   dfmp3.reset();
 
+  // IMPORTANT: Allow the DFPlayer firmware to restart.
+  vTaskDelay(pdMS_TO_TICKS(1500));
+
+  // Process incoming messages.
+  dfmp3.loop();
+
   uint16_t version = dfmp3.getSoftwareVersion();
   DEBUG_PRINT("version ");
   DEBUG_PRINTLN(version);
@@ -86,9 +92,24 @@ void DFPlayer::initDFPlayer() {
   DEBUG_PRINT("volume ");
   DEBUG_PRINTLN(volume);
 
-  uint16_t count = dfmp3.getTotalTrackCount(DfMp3_PlaySource_Sd);
+  // Retry SD card detection.
+  uint16_t count = 0;
+
+  for (int i = 0; i < 10; i++) {
+    count = dfmp3.getTotalTrackCount(DfMp3_PlaySource_Sd);
+    if (count > 0) {
+      break;
+    }
+    DEBUG_PRINTLN("Waiting for SD card...");
+    dfmp3.loop();
+    vTaskDelay(pdMS_TO_TICKS(300));
+  }
   DEBUG_PRINT("files ");
   DEBUG_PRINTLN(count);
+
+  if (count == 0) {
+    DEBUG_PRINTLN("WARNING: No tracks detected!");
+  }
 
   uint16_t mode = dfmp3.getPlaybackMode();
   DEBUG_PRINT("playback mode ");
